@@ -553,7 +553,7 @@
     </div>
   </div>
 
- <!-- MODAL DRAFT SPKK -->
+  <!-- MODAL DRAFT SPKK -->
   <div id="modalSPKK" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white max-w-3xl w-full rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border border-slate-200">
       <div class="bg-teal-800 text-white p-4 flex justify-between items-center">
@@ -967,7 +967,7 @@
         return;
       }
       if (newPassword.length < 6) {
-        alert("Password baru minimal 6 karakter.");
+        alert("Password baru minimal 6 digit.");
         return;
       }
 
@@ -1264,7 +1264,7 @@
         alert("Belum ada data pengajuan untuk di-export.");
         return;
       }
-      const headers = ['PengajuanID', 'Tanggal', 'UserID', 'Nama', 'Unit', 'JenjangPK', 'Tahapan', 'Status', 'JumlahRKK', 'Catatan', 'LinkDrive'];
+      const headers = ['PengajuanID', 'Tanggal', 'UserID', 'Nama', 'Unit', 'JenjangPK', 'Tahapan', 'Status', 'JumlahRKK', 'Catatan', 'PesanPemohon', 'LinkDrive'];
       const rows = pengajuanList.map(item => [
         item.pengajuanId,
         item.tanggal,
@@ -1276,6 +1276,7 @@
         item.status,
         Array.isArray(item.rkkDipilih) ? item.rkkDipilih.length : 0,
         item.catatan || '-',
+        item.pesanPemohon || '-',
         item.linkDrive || ''
       ]);
       const csv = [headers, ...rows]
@@ -1331,6 +1332,8 @@
               </a>
               <p class="font-bold text-slate-700 mt-3 mb-1"><i class="fas fa-comment-dots text-slate-500 mr-1"></i>Catatan Mitra Bestari:</p>
               <p class="text-slate-600 italic bg-slate-50 p-2.5 rounded border border-slate-200 text-xs min-h-[40px] leading-relaxed">${item.catatan || '-'}</p>
+              <p class="font-bold text-slate-700 mt-3 mb-1"><i class="fas fa-comment-medical text-teal-600 mr-1"></i>Pesan Pemohon untuk Mitra Bestari:</p>
+              <p class="text-slate-700 bg-teal-50/60 p-2.5 rounded border border-teal-200 text-xs min-h-[40px] leading-relaxed">${item.pesanPemohon || '-'}</p>
             </div>
             <div>
               <p class="font-bold text-slate-700 mb-1.5 flex justify-between items-center">
@@ -1343,20 +1346,121 @@
             </div>
           </div>
 
-          ${(isApproved || canVerify) ? `
-          <div class="pt-2 border-t flex flex-wrap justify-end gap-2">
+          ${canVerify ? `
+          <div class="pt-3 border-t bg-teal-50/50 -mx-5 -mb-5 px-5 py-3.5 rounded-b-xl space-y-2.5">
+            <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+              <div class="relative flex-1">
+                <input
+                  type="text"
+                  id="pesanMitra_${item.pengajuanId}"
+                  value="${String(item.catatan && item.catatan !== '-' ? item.catatan : '').replace(/"/g, '&quot;')}"
+                  placeholder="Tulis pesan / catatan Mitra Bestari untuk pemohon..."
+                  class="w-full px-3 py-2 text-sm border border-teal-200 rounded-lg bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                >
+              </div>
+              <button
+                type="button"
+                onclick="kirimPesanMitra('${item.pengajuanId}')"
+                class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center justify-center gap-1.5 transition shrink-0"
+              >
+                <i class="fas fa-paper-plane"></i> Kirim Pesan
+              </button>
+            </div>
+            <div class="flex flex-wrap justify-end gap-2">
+              ${isApproved ? `
+              <button onclick="openModalSPKK('${item.pengajuanId}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center gap-1.5 transition">
+                <i class="fas fa-file-contract"></i> Draft SPKK
+              </button>` : ''}
+              <button onclick="openModalVerifikasi('${item.pengajuanId}')" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center gap-1.5 transition">
+                <i class="fas fa-check-double"></i> Proses Verifikasi & Tahapan
+              </button>
+            </div>
+          </div>` : `
+          <div class="pt-3 border-t bg-slate-50 -mx-5 -mb-5 px-5 py-3.5 rounded-b-xl space-y-2.5">
+            <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+              <div class="relative flex-1">
+                <input
+                  type="text"
+                  id="pesanPemohon_${item.pengajuanId}"
+                  value="${String(item.pesanPemohon && item.pesanPemohon !== '-' ? item.pesanPemohon : '').replace(/"/g, '&quot;')}"
+                  placeholder="Tulis pesan / klarifikasi untuk Mitra Bestari..."
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                >
+              </div>
+              <button
+                type="button"
+                onclick="kirimPesanPemohon('${item.pengajuanId}')"
+                class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center justify-center gap-1.5 transition shrink-0"
+              >
+                <i class="fas fa-paper-plane"></i> Kirim ke Mitra Bestari
+              </button>
+            </div>
             ${isApproved ? `
-            <button onclick="openModalSPKK('${item.pengajuanId}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center gap-1.5 transition">
-              <i class="fas fa-file-contract"></i> Draft SPKK
-            </button>` : ''}
-            ${canVerify ? `
-            <button onclick="openModalVerifikasi('${item.pengajuanId}')" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center gap-1.5 transition">
-              <i class="fas fa-check-double"></i> Proses Verifikasi & Tahapan
-            </button>` : ''}
-          </div>` : ''}
+            <div class="flex flex-wrap justify-end gap-2">
+              <button onclick="openModalSPKK('${item.pengajuanId}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center gap-1.5 transition">
+                <i class="fas fa-file-contract"></i> Draft SPKK
+              </button>
+            </div>` : ''}
+          </div>`}
         </div>
         `;
       }).join('');
+    }
+
+    async function kirimPesanMitra(pengajuanId) {
+      const input = document.getElementById(`pesanMitra_${pengajuanId}`);
+      const item = pengajuanList.find(x => x.pengajuanId === pengajuanId);
+      if (!input || !item) return;
+
+      const pesan = input.value.trim();
+      if (!pesan) {
+        alert("Silakan tulis pesan / catatan Mitra Bestari terlebih dahulu.");
+        input.focus();
+        return;
+      }
+
+      const res = await apiCall({
+        action: 'verifikasiMitraBestari',
+        data: {
+          pengajuanId: item.pengajuanId,
+          tahapan: item.tahapan,
+          status: item.status,
+          catatan: pesan,
+          rkkDisetujui: Array.isArray(item.rkkDipilih) ? item.rkkDipilih : []
+        }
+      });
+
+      alert(res.message);
+      if (res.success) {
+        await loadPengajuan();
+      }
+    }
+
+    async function kirimPesanPemohon(pengajuanId) {
+      const input = document.getElementById(`pesanPemohon_${pengajuanId}`);
+      const item = pengajuanList.find(x => x.pengajuanId === pengajuanId);
+      if (!input || !item) return;
+
+      const pesan = input.value.trim();
+      if (!pesan) {
+        alert("Silakan tulis pesan untuk Mitra Bestari terlebih dahulu.");
+        input.focus();
+        return;
+      }
+
+      const res = await apiCall({
+        action: 'kirimPesanPemohon',
+        data: {
+          pengajuanId: item.pengajuanId,
+          userId: currentUser.userId,
+          pesanPemohon: pesan
+        }
+      });
+
+      alert(res.message || (res.success ? "Pesan berhasil dikirim ke Mitra Bestari." : "Gagal mengirim pesan."));
+      if (res.success) {
+        await loadPengajuan();
+      }
     }
 
     // --- MODAL DRAFT SPKK ---
