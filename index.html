@@ -641,8 +641,10 @@
 
           <div class="pt-6 flex justify-end spkk-break-avoid">
             <div class="w-64 text-center text-xs space-y-14">
-              <div>
-                <div>Samarinda, <span id="spkkTanggalCetak">-</span></div>      <div class="font-bold" id="spkkViewPejabat">Direktur RSUD I.A. Moeis Samarinda</div>
+    <!-- Bagian Atas: Tempat, Tanggal, dan Jabatan -->
+    <div>
+      <div>Samarinda, <span id="spkkTanggalCetak">-</span></div>
+      <div class="font-bold" id="spkkViewPejabat">Direktur RSUD I.A. Moeis Samarinda</div>
     </div>
 
     <!-- Bagian Bawah: Nama dan NIP disatukan dalam satu div -->
@@ -652,19 +654,16 @@
     </div>
   </div>
 </div>
-</div>
 
       <div class="p-4 bg-slate-50 border-t flex justify-end gap-2 no-print">
         <button onclick="closeModalSPKK()" class="px-4 py-2 rounded-lg border bg-white hover:bg-slate-100 text-sm font-semibold">Tutup</button>
-        <button onclick="printDraftSPKK()" class="px-5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow flex items-center gap-1.5">
+        <button onclick="window.print()" class="px-5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow flex items-center gap-1.5">
           <i class="fas fa-print"></i> Cetak / Simpan PDF
         </button>
       </div>
     </div>
   </div>
 
-  <!-- AREA CETAK KHUSUS SPKK (AGAR POSISI SELALU DI ATAS SAAT PRINT) -->
-  <div id="printAreaSPKK"></div>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbweQENo7NZulF4gFD8MUwQzHedHk9KkNTXypqTzqAdnyDWZ1KYZ8VIUAgXy6aQG5eDEhw/exec";
 
@@ -1394,16 +1393,6 @@
       document.getElementById('spkkViewNo').innerText = no;
       document.getElementById('spkkMasaBerlaku').innerText = `${tahun} Tahun sejak tanggal ditetapkan`;
       document.getElementById('spkkViewPejabat').innerText = pejabat;
-    }
-
-    function printDraftSPKK() {
-      const source = document.getElementById('spkkPrintable');
-      const target = document.getElementById('printAreaSPKK');
-      if (!source || !target) return;
-
-      target.innerHTML = source.outerHTML;
-      window.print();
-      setTimeout(() => { target.innerHTML = ''; }, 500);
     }
 
     function closeModalSPKK() {
