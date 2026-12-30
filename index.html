@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen overflow-y-auto">
 
   <!-- LOADING OVERLAY -->
   <div id="loader" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50">
@@ -166,7 +166,7 @@
         <button onclick="showView('viewPengajuan')" id="btnViewPengajuan" class="py-3 px-4 font-bold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap transition-all">
           <i class="fas fa-tasks mr-1.5 text-teal-600"></i> Proses & Verifikasi Kredensial
         </button>
-        <button onclick="showView('viewFormAjukan')" id="btnViewFormAjukan" class="py-3 px-4 font-semibold text-slate-500 hover:text-teal-700 whitespace-nowrap hidden transition-all">
+        <button onclick="openFormAjukan()" id="btnViewFormAjukan" class="py-3 px-4 font-semibold text-slate-500 hover:text-teal-700 whitespace-nowrap hidden transition-all">
           <i class="fas fa-file-medical mr-1.5 text-emerald-600"></i> Ajukan Kredensial Baru
         </button>
         <button onclick="showView('viewMasterRKK')" id="btnViewMasterRKK" class="py-3 px-4 font-semibold text-slate-500 hover:text-teal-700 whitespace-nowrap transition-all">
@@ -233,22 +233,39 @@
 
         <form onsubmit="submitPengajuan(event)" class="space-y-5">
           <div class="grid md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">Jenjang yang Diajukan</label>
-              <select id="ajukanPK" onchange="handleJenjangChange()" class="w-full p-2.5 border rounded-lg bg-white focus:ring-2 focus:ring-teal-500 outline-none">
-                <option value="Pra PK">Pra Perawat Klinis (Pra PK)</option>
-                <option value="Pra BK">Pra Bidan Klinis (Pra BK)</option>
-                <option value="PK I">Perawat Klinis I (PK I)</option>
-                <option value="BK I">Bidan Klinis I (BK I)</option>
-                <option value="PK II">Perawat Klinis II (PK II)</option>
-                <option value="BK II">Bidan Klinis II (BK II)</option>
-                <option value="PK III">Perawat Klinis III (PK III)</option>
-                <option value="BK III">Bidan Klinis III (BK III)</option>
-                <option value="PK IV">Perawat Klinis IV (PK IV)</option>
-                <option value="BK IV">Bidan Klinis IV (BK IV)</option>
-                <option value="PK V">Perawat Klinis V (PK V)</option>
-                <option value="BK V">Bidan Klinis V (BK V)</option>
-              </select>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Jenjang yang Diajukan</label>
+                <select id="ajukanPK" onchange="handleJenjangChange()" class="w-full p-2.5 border rounded-lg bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                  <option value="Pra PK">Pra Perawat Klinis (Pra PK)</option>
+                  <option value="Pra BK">Pra Bidan Klinis (Pra BK)</option>
+                  <option value="PK I">Perawat Klinis I (PK I)</option>
+                  <option value="BK I">Bidan Klinis I (BK I)</option>
+                  <option value="PK II">Perawat Klinis II (PK II)</option>
+                  <option value="BK II">Bidan Klinis II (BK II)</option>
+                  <option value="PK III">Perawat Klinis III (PK III)</option>
+                  <option value="BK III">Bidan Klinis III (BK III)</option>
+                  <option value="PK IV">Perawat Klinis IV (PK IV)</option>
+                  <option value="BK IV">Bidan Klinis IV (BK IV)</option>
+                  <option value="PK V">Perawat Klinis V (PK V)</option>
+                  <option value="BK V">Bidan Klinis V (BK V)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Area Kewenangan Klinis</label>
+                <select id="ajukanArea" required class="w-full p-2.5 border rounded-lg bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                  <option value="Generalis (Umum)">Generalis (Umum)</option>
+                  <option value="Medikal Umum">Medikal Umum</option>
+                  <option value="Medikal ICU">Medikal ICU</option>
+                  <option value="Medikal HD">Medikal HD</option>
+                  <option value="Bedah Umum">Bedah Umum</option>
+                  <option value="Bedah Gawat Darurat">Bedah Gawat Darurat</option>
+                  <option value="Bedah Kamar Operasi">Bedah Kamar Operasi</option>
+                  <option value="Anak Umum">Anak Umum</option>
+                  <option value="Anak Neonatus">Anak Neonatus</option>
+                  <option value="Kebidanan">Kebidanan</option>
+                </select>
+              </div>
             </div>
             <div>
               <label class="block text-sm font-semibold text-slate-700 mb-1">Tautan Folder Dokumen Google Drive</label>
@@ -256,7 +273,7 @@
                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-blue-600"><i class="fab fa-google-drive"></i></span>
                 <input type="url" id="ajukanDrive" required placeholder="https://drive.google.com/drive/folders/..." class="w-full pl-9 pr-3 p-2.5 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
               </div>
-              <p class="text-[11px] text-slate-500 mt-1 leading-normal">*Pastikan akses folder Drive diatur ke <strong>"Siapa saja yang memiliki link dapat melihat"</strong>. Isi: Ijazah, STR, SIPP/SIPB, Sertifikat Asesmen/ Orientasi, Logbook (CA), Sertifikat Pelatihan, KTA OP, Surat Keterangan Sehat, Form Kredensial (1a, 1b, 2, 3 & 4).</p>
+              <p class="text-[11px] text-slate-500 mt-1 leading-normal">*Pastikan akses folder Drive diatur ke <strong>"Siapa saja yang memiliki link dapat melihat"</strong>. Isi: STR, SIPP/SIKB, Ijazah, Logbook, Sertifikat Pelatihan, Form (1a, 1b, 2, 3 & 4).</p>
             </div>
           </div>
 
@@ -554,18 +571,18 @@
   </div>
 
   <!-- MODAL DRAFT SPKK -->
-  <div id="modalSPKK" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+  <div id="modalSPKK" class="fixed inset-0 bg-slate-900/60 hidden items-start sm:items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-white max-w-3xl w-full rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border border-slate-200">
       <div class="bg-teal-800 text-white p-4 flex justify-between items-center">
         <h3 class="font-bold text-base flex items-center gap-2">
-          <i class="fas fa-file-contract text-amber-300"></i> Draft Surat Penugasan Kewenangan Klinis (SPKK)
+          <i class="fas fa-file-contract text-amber-300"></i> Surat Penugasan Kewenangan Klinis (SPKK)
         </h3>
         <button onclick="closeModalSPKK()" class="text-white hover:text-red-300"><i class="fas fa-times text-lg"></i></button>
       </div>
 
       <div class="p-4 bg-slate-50 border-b grid sm:grid-cols-3 gap-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Nomor Draft SPKK</label>
+          <label class="block font-bold text-slate-600 mb-1">Nomor SPKK</label>
           <input type="text" id="spkkNoSurat" oninput="syncSpkkMeta()" class="w-full px-2.5 py-1.5 border rounded bg-white">
         </div>
         <div>
@@ -579,18 +596,21 @@
       </div>
 
       <div class="p-6 overflow-y-auto">
-        <div id="spkkPrintable" class="space-y-5 text-sm text-slate-800">
-          <div class="flex items-center gap-4 border-b-2 border-slate-800 pb-3 spkk-break-avoid">
-            <img src="logo moeis terbaru.png" alt="Logo RSUD I.A. Moeis" class="w-16 h-16 object-contain shrink-0" onerror="this.style.display='none'">
-            <div class="text-center flex-1">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Pemerintah Kota Samarinda • Dinas Kesehatan</div>
-              <div class="text-lg font-extrabold uppercase">RSUD I.A. Moeis Samarinda</div>
-              <div class="text-xs text-slate-600">Jl. H.A.M. Rifaddin, Harapan Baru, Loa Janan Ilir, Samarinda</div>
-            </div>
-          </div>
+  <div id="spkkPrintable" class="space-y-5 text-sm text-slate-800">
+    <div class="flex items-start justify-between gap-4 border-b-2 border-slate-800 pb-3 spkk-break-avoid">
+      <img src="pemkot.png" alt="Logo Pemkot Samarinda" class="w-16 h-16 object-contain shrink-0 mt-0.5" onerror="this.style.display='none'">
+      <div class="text-center flex-1 leading-snug px-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Pemerintah Kota Samarinda</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Dinas Kesehatan</div>
+        <div class="text-lg font-extrabold uppercase">RSUD I.A. Moeis Samarinda</div>
+        <div class="text-xs text-slate-600">Jl. H.A.M.M. Rifaddin Kel. Harapan Baru Kec. Loa Janan Ilir</div>
+        <div class="text-xs text-slate-600">Telp. 0541-7269006, Fax. 0541-7268960, Email. rsud_iam@yahoo.com</div>
+      </div>
+      <img src="logo moeis terbaru.png" alt="Logo RSUD I.A. Moeis" class="w-16 h-16 object-contain shrink-0 mt-0.5" onerror="this.style.display='none'">
+    </div>
 
           <div class="text-center space-y-1 spkk-break-avoid">
-            <h4 class="font-extrabold uppercase underline text-base">Draft Surat Penugasan Kewenangan Klinis (SPKK)</h4>
+            <h4 class="font-extrabold uppercase underline text-base">Surat Penugasan Kewenangan Klinis (SPKK)</h4>
             <p class="text-xs font-mono">Nomor: <span id="spkkViewNo">-</span></p>
           </div>
 
@@ -603,6 +623,7 @@
             <tr><td class="py-1 font-semibold">ID Pengajuan</td><td class="py-1">: <span id="spkkId">-</span></td></tr>
             <tr><td class="py-1 font-semibold">Unit / Ruangan</td><td class="py-1">: <span id="spkkUnit">-</span></td></tr>
             <tr><td class="py-1 font-semibold">Jenjang Klinis</td><td class="py-1">: <span id="spkkJenjang">-</span></td></tr>
+            <tr><td class="py-1 font-semibold">Area Kewenangan Klinis</td><td class="py-1">: <span id="spkkArea">-</span></td></tr>
             <tr><td class="py-1 font-semibold">Status Rekomendasi</td><td class="py-1">: <span id="spkkStatus">-</span></td></tr>
             <tr><td class="py-1 font-semibold">Masa Berlaku</td><td class="py-1">: <span id="spkkMasaBerlaku">3 Tahun</span></td></tr>
           </table>
@@ -625,13 +646,14 @@
               </div>
     <!-- Bagian Bawah: Nama dan NIP disatukan dalam satu div -->
     <div>
-      <div class="font-semibold underline">dr. Osa Rafshodia, MSCIH,MPH.DTM&H</div>
+      <div class="font-semibold">dr. Osa Rafshodia, MSCIH,MPH.DTM&H</div>
       <div class="font-semibold">NIP. 197905312008011012</div>
-    </div>
-  </div>
-</div>
+     </div>
+          </div>
+        </div>
+      </div>
 
-<div class="p-4 bg-slate-50 border-t flex justify-end gap-2">
+      <div class="p-4 bg-slate-50 border-t flex justify-end gap-2">
         <button onclick="closeModalSPKK()" class="px-4 py-2 rounded-lg border bg-white hover:bg-slate-100 text-sm font-semibold">Tutup</button>
         <button onclick="printDraftSPKK()" class="px-5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow flex items-center gap-1.5">
           <i class="fas fa-print"></i> Cetak / Simpan PDF
@@ -737,6 +759,18 @@
         .replace(/PERAWAT KLINIS/g, 'PK')
         .replace(/BIDAN KLINIS/g, 'BK')
         .replace(/[^A-Z0-9]/g, '');
+    }
+
+    async function openFormAjukan() {
+      showView('viewFormAjukan');
+      if (!Array.isArray(masterRKKList) || masterRKKList.length === 0) {
+        await loadMasterRKK();
+      }
+      const selectEl = document.getElementById('ajukanPK');
+      if (selectEl && !selectEl.value && selectEl.options.length > 0) {
+        selectEl.selectedIndex = 0;
+      }
+      renderChecklistRKK(true);
     }
 
     function normalizeWA(val) {
@@ -1251,6 +1285,7 @@
           nama: currentUser.nama,
           unit: currentUser.unit,
           jenjangPK: document.getElementById('ajukanPK').value,
+          area: document.getElementById('ajukanArea').value,
           linkDrive: document.getElementById('ajukanDrive').value.trim(),
           rkkDipilih: checked
         }
@@ -1283,7 +1318,7 @@
         alert("Belum ada data pengajuan untuk di-export.");
         return;
       }
-      const headers = ['PengajuanID', 'Tanggal', 'UserID', 'Nama', 'Unit', 'JenjangPK', 'Tahapan', 'Status', 'JumlahRKK', 'Catatan', 'PesanPemohon', 'LinkDrive'];
+      const headers = ['PengajuanID', 'Tanggal', 'UserID', 'Nama', 'Unit', 'JenjangPK', 'Area', 'Tahapan', 'Status', 'JumlahRKK', 'Catatan', 'PesanPemohon', 'LinkDrive'];
       const rows = pengajuanList.map(item => [
         item.pengajuanId,
         item.tanggal,
@@ -1291,6 +1326,7 @@
         item.nama,
         item.unit,
         item.jenjangPK,
+        item.area || '-',
         item.tahapan,
         item.status,
         Array.isArray(item.rkkDipilih) ? item.rkkDipilih.length : 0,
@@ -1334,6 +1370,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-lg text-slate-800">${item.nama}</span>
                 <span class="bg-teal-700 text-white text-xs px-2.5 py-0.5 rounded-full font-semibold">${item.jenjangPK}</span>
+                <span class="bg-slate-200 text-slate-800 text-xs px-2.5 py-0.5 rounded-full font-semibold"><i class="fas fa-map-marker-alt mr-1 text-teal-700"></i>${item.area || 'Generalis (Umum)'}</span>
               </div>
               <p class="text-xs text-slate-500 mt-1">ID: <span class="font-mono font-bold">${item.pengajuanId}</span> • Unit: ${item.unit} • Tanggal: ${item.tanggal}</p>
             </div>
@@ -1488,7 +1525,7 @@
       if (!item) return;
 
       const tahunDefault = new Date().getFullYear();
-      document.getElementById('spkkNoSurat').value = `DRAFT-SPKK/${item.pengajuanId}/${tahunDefault}`;
+      document.getElementById('spkkNoSurat').value = `445.1.01/xxxx/100.02.028/${tahunDefault}`;
       document.getElementById('spkkTahun').value = 3;
       document.getElementById('spkkPejabat').value = 'Direktur RSUD I.A. Moeis Samarinda';
 
@@ -1498,6 +1535,7 @@
       document.getElementById('spkkJenjang').innerText = item.jenjangPK || '-';
       document.getElementById('spkkStatus').innerText = item.status || '-';
       document.getElementById('spkkCatatan').innerText = item.catatan || '-';
+      document.getElementById('spkkArea').innerText = item.area || 'Generalis (Umum)';
       document.getElementById('spkkTanggalCetak').innerText = new Date().toLocaleDateString('id-ID', {
         day: '2-digit', month: 'long', year: 'numeric'
       });
@@ -1549,7 +1587,7 @@
   <style>
     @page { size: A4 portrait; margin: 14mm 14mm 16mm 14mm; }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       font-family: Arial, Helvetica, sans-serif;
       color: #0f172a;
       font-size: 12pt;
@@ -1557,17 +1595,30 @@
       margin: 0;
       padding: 0;
       background: #fff;
+      overflow: visible !important;
+      height: auto !important;
     }
     .kop {
       display: flex;
-      align-items: center;
-      gap: 14px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
       border-bottom: 2px solid #0f172a;
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
-    .kop img { width: 64px; height: 64px; object-fit: contain; }
-    .kop-text { flex: 1; text-align: center; }
+    .kop img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .kop-text {
+      flex: 1;
+      text-align: center;
+      line-height: 1.35;
+    }
     .kop-sub { font-size: 9pt; font-weight: 700; text-transform: uppercase; color: #475569; }
     .kop-title { font-size: 14pt; font-weight: 800; text-transform: uppercase; }
     .kop-addr { font-size: 9pt; color: #475569; }
@@ -1589,10 +1640,19 @@
       page-break-inside: avoid;
     }
     .ttd-wrap { display: flex; justify-content: flex-end; margin-top: 24px; }
-    .ttd-box { width: 250px; text-align: center; font-size: 9.5pt; }
-    .ttd-space { height: 64px; }
-    .ttd-line { border-top: 1px solid #0f172a; padding-top: 4px; font-weight: 700; }
-    @media print { .no-print-btn { display: none !important; } }
+    .ttd-box { width: 260px; text-align: center; font-size: 9.5pt; }
+    .ttd-space { height: 72px; }
+    .ttd-line {
+      margin-top: 72px;
+      border-top: none;
+      text-decoration: none;
+      padding-top: 4px;
+      font-weight: 700;
+    }
+    @media print {
+      html, body { overflow: visible !important; height: auto !important; }
+      .no-print-btn { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1604,9 +1664,14 @@
     (function() {
       const root = document.getElementById('spkkDocRoot');
       if (!root) return;
-      const divs = root.querySelectorAll('div');
-      if (divs[0]) divs[0].className = 'kop';
-      if (divs[1]) divs[1].className = 'judul';
+      const kopEl = root.querySelector('.kop') || root.firstElementChild;
+      if (kopEl) {
+        kopEl.className = 'kop';
+        const textEl = kopEl.querySelector('div');
+        if (textEl) textEl.className = 'kop-text';
+      }
+      const judulEl = kopEl && kopEl.nextElementSibling ? kopEl.nextElementSibling : null;
+      if (judulEl) judulEl.className = 'judul';
       const ttd = root.querySelector('.pt-6');
       if (ttd) {
         ttd.className = 'ttd-wrap';
@@ -1653,6 +1718,7 @@
       const modal = document.getElementById('modalSPKK');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.body.style.overflow = '';
     }
 
     // --- MODAL VERIFIKASI MITRA BESTARI ---
