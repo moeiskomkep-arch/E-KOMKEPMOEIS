@@ -1,0 +1,6 @@
+{
+  "name": "E-KOMKEP MOEIS",
+  "description": "Sistem Informasi Kredensial & Kewenangan Klinis Keperawatan dan Kebidanan RSUD I.A. Moeis Samarinda.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
