@@ -403,7 +403,7 @@
             <table class="w-full text-left border-collapse text-sm">
               <thead class="bg-slate-100 text-slate-700 border-b">
                 <tr>
-                  <th class="p-3 font-bold">Nama, NIP/NIK & No. WA</th>
+                  <th class="p-3 font-bold">Nama, NIP/NIK, No. WA & Password</th>
                   <th class="p-3 font-bold">Unit</th>
                   <th class="p-3 font-bold">Peran</th>
                   <th class="p-3 font-bold">Status</th>
@@ -1032,6 +1032,14 @@
                 <i class="fab fa-whatsapp mr-1"></i>
                 ${waDigits ? `<a href="https://wa.me/${waDigits}" target="_blank" class="hover:underline font-medium">${waDigits}</a>` : '-'}
               </div>
+              <div class="text-xs text-slate-600 mt-0.5 flex items-center gap-1.5">
+                <i class="fas fa-key text-amber-600"></i>
+                <span>Password:</span>
+                <span id="pwd_${u.userId}" class="font-mono font-semibold text-slate-800" data-pwd="${String(u.password || '').replace(/"/g, '&quot;')}">••••••••</span>
+                <button type="button" onclick="toggleUserPassword('${u.userId}')" class="text-teal-700 hover:underline font-semibold" title="Tampilkan / Sembunyikan Password">
+                  Lihat
+                </button>
+              </div>
             </td>
             <td class="p-3 text-slate-700">${u.unit}</td>
             <td class="p-3">
@@ -1051,6 +1059,17 @@
           </tr>
         `;
       }).join('');
+    }
+
+    function toggleUserPassword(userId) {
+      const span = document.getElementById(`pwd_${userId}`);
+      if (!span) return;
+      const realPwd = span.getAttribute('data-pwd') || '-';
+      const isHidden = span.innerText.includes('•');
+      span.innerText = isHidden ? (realPwd || '-') : '••••••••';
+      if (span.nextElementSibling) {
+        span.nextElementSibling.innerText = isHidden ? 'Sembunyi' : 'Lihat';
+      }
     }
 
     async function setUserStatus(userId, statusAkun) {
